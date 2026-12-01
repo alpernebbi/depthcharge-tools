@@ -465,6 +465,31 @@ class depthchargectl_build(
         return sorted(set(compress), key=compress.index)
 
     @options.add
+    @Argument("--compress-dtbs", nargs=1, metavar="TYPE")
+    def compress_dtbs(self, compress=None):
+        """Compression type for device-tree binary files."""
+
+        if compress is None:
+            # zimage doesn't support dtbs
+            if self.board.image_format == "zimage":
+                return "none"
+            elif self.board.loads_lz4_dtbs:
+                return "lz4"
+            elif self.board.loads_lzma_dtbs:
+                return "lzma"
+            else:
+                return "none"
+
+        # Allowed compression levels.
+        if compress not in ("none", "lz4", "lzma"):
+            raise ValueError(
+                "Unsupported compression type '{}'."
+                .format(t)
+            )
+
+        return compress
+
+    @options.add
     @Argument("--timestamp", nargs=1)
     def timestamp(self, seconds=None):
         """Build timestamp for the image"""
@@ -589,6 +614,7 @@ class depthchargectl_build(
                     arch=self.board.arch,
                     cmdline=self.kernel_cmdline,
                     compress=compress,
+                    compress_dtbs=self.compress_dtbs,
                     dtbs=dtbs,
                     **image_format_opts,
                     kernel_start=self.board.image_start_address,
