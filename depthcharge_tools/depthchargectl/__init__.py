@@ -143,6 +143,14 @@ class Board:
         return self._config.getboolean("loads-dtb-off-by-one", False)
 
     @property
+    def loads_lz4_dtbs(self):
+        return self._config.getboolean("loads-lz4-dtbs", False)
+
+    @property
+    def loads_lzma_dtbs(self):
+        return self._config.getboolean("loads-lzma-dtbs", False)
+
+    @property
     def fit_ramdisk_load_address(self):
         addr = self._config.get("fit-ramdisk-load-address", None)
         return parse_bytesize(addr)
