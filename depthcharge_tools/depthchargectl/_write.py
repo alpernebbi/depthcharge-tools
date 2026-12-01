@@ -233,7 +233,7 @@ class depthchargectl_write(
     @build_options.add
     @Argument("--compress", nargs="+", metavar="TYPE")
     def compress(self, *compress):
-        """Compression types to attempt."""
+        """Compression types to attempt for kernel."""
         return compress
 
     @build_options.add
