@@ -277,7 +277,7 @@ class depthchargectl_target(
                     )
                     continue
 
-            mounts = self.disks.mountpoints(p)
+            mounts = self.diskinfo.mountpoints(p)
             if mounts:
                 mstr = str.join(", ", sorted(f"'{m}'" for m in mounts))
                 self.logger.info(
