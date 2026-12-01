@@ -440,7 +440,7 @@ class depthchargectl_build(
     @options.add
     @Argument("--compress", nargs="+", metavar="TYPE")
     def compress(self, *compress):
-        """Compression types to attempt."""
+        """Compression types to attempt for kernel."""
 
         # Allowed compression levels. We will call mkdepthcharge by
         # hand multiple times for these.
