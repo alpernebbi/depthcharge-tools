@@ -73,6 +73,8 @@ def relresolve(path, root=None):
         target = path.readlink()
         if target.is_absolute():
             target = root / target.relative_to(target.root)
+        else:
+            target = path.parent / target
         return relresolve(target, root)
     return path.resolve()
 
