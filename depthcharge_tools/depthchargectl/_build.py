@@ -633,7 +633,9 @@ class depthchargectl_build(
                     "Failed while creating depthcharge image.",
                 ) from err
 
-            if outtmp.stat().st_size < self.board.image_max_size:
+            size = outtmp.stat().st_size
+            self.logger.info("Built image size is {} bytes.".format(size))
+            if size < self.board.image_max_size:
                 break
 
             self.logger.warning(
