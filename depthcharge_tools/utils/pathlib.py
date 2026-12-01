@@ -68,15 +68,53 @@ def iterdir(path):
 
 # Resolve symlinks to absolute paths as relative to a given root
 def relresolve(path, root=None):
-    if root not in (None, "/", "") and path.is_symlink():
-        root = Path(root).resolve()
-        target = path.readlink()
+    if root in (None, "/", ""):
+        root = "/"
+
+    root = Path(root)
+    if not root.is_absolute():
+        root = Path.cwd() / path
+
+    path = Path(path)
+    if not path.is_absolute():
+        path = Path.cwd() / path
+
+    item = Path(path.root)
+    parts = [*path.parts[1:], None]
+    traversed = {}
+
+    while parts:
+        if not item.is_symlink():
+            part = parts.pop(0)
+            if part is None:
+                break
+            elif part == ".":
+                pass
+            elif part == "..":
+                item = item.parent
+            else:
+                item = item / part
+            continue
+
+        if item in traversed:
+            raise ValueError(
+                "Path '{}' has a symlink loop relative to root '{}'."
+                .format(path, root)
+            )
+
+        target = item.readlink()
+        traversed[item] = target
+
         if target.is_absolute():
-            target = root / target.relative_to(target.root)
+            item = root
+            parts = [*target.parts[1:], *parts]
+            continue
         else:
-            target = path.parent / target
-        return relresolve(target, root)
-    return path.resolve()
+            item = item.parent
+            parts = [*target.parts, *parts]
+            continue
+
+    return item
 
 
 def read_lines(path):
