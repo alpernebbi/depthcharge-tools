@@ -186,6 +186,7 @@ class depthchargectl_write(
             self.dtbs,
             self.description,
             self.compress,
+            self.compress_dtbs,
             self.timestamp,
             self.output,
         )) and self.image is not None:
@@ -233,6 +234,12 @@ class depthchargectl_write(
     @Argument("--compress", nargs="+", metavar="TYPE")
     def compress(self, *compress):
         """Compression types to attempt."""
+        return compress
+
+    @build_options.add
+    @Argument("--compress-dtbs", nargs=1, metavar="TYPE")
+    def compress_dtbs(self, compress=None):
+        """Compression type for device-tree binary files."""
         return compress
 
     @build_options.add
@@ -299,6 +306,7 @@ class depthchargectl_write(
                     description=self.description,
                     output=self.output,
                     compress=self.compress,
+                    compress_dtbs=self.compress_dtbs,
                     timestamp=self.timestamp,
                     root=self.root,
                     root_mountpoint=self.root_mountpoint,
