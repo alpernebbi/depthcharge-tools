@@ -274,19 +274,21 @@ def installed_kernels(root=None, boot=None):
         *root.glob("usr/lib/modules/*/zImage"),
         *root.glob("usr/lib/modules/*/bzImage"),
     ):
-        if not f.is_file():
+        fr = relresolve(f, root)
+        if not fr.is_file():
             continue
         release = f.parent.name
-        kernels[release] = relresolve(f, root)
+        kernels[release] = fr
 
     for f in (
         *boot.glob("vmlinuz-*"),
         *boot.glob("vmlinux-*"),
     ):
-        if not f.is_file():
+        fr = relresolve(f, root)
+        if not fr.is_file():
             continue
         _, _, release = f.name.partition("-")
-        kernels[release] = relresolve(f, root)
+        kernels[release] = fr
 
     for f in (
         *boot.glob("vmlinuz"),
@@ -306,9 +308,10 @@ def installed_kernels(root=None, boot=None):
         *root.glob("run/booted-system/kernel/vmlinuz"),
         *root.glob("run/booted-system/kernel/Image"),
     ):
-        if not f.is_file():
+        fr = relresolve(f, root)
+        if not fr.is_file():
             continue
-        kernels[None] = relresolve(f, root)
+        kernels[None] = fr
         break
 
     for f in (
@@ -321,20 +324,22 @@ def installed_kernels(root=None, boot=None):
         *root.glob("usr/lib/modules/*/initrd.img"),
         *root.glob("usr/lib/modules/*/initramfs.img"),
     ):
-        if not f.is_file():
+        fr = relresolve(f, root)
+        if not fr.is_file():
             continue
         release = f.parent.name
-        initrds[release] = relresolve(f, root)
+        initrds[release] = fr
 
     for f in (
         *boot.glob("initrd-*.img"),
         *boot.glob("initramfs-*.img"),
     ):
+        fr = relresolve(f, root)
         if not f.is_file():
             continue
         _, _, release = f.name.partition("-")
         release = release[:-4]
-        initrds[release] = relresolve(f, root)
+        initrds[release] = fr
 
     for f in (
         *boot.glob("initrd-*"),
@@ -342,10 +347,11 @@ def installed_kernels(root=None, boot=None):
         *boot.glob("initramfs-*"),
         *boot.glob("initramfs.img-*"),
     ):
-        if not f.is_file():
+        fr = relresolve(f, root)
+        if not fr.is_file():
             continue
         _, _, release = f.name.partition("-")
-        initrds[release] = relresolve(f, root)
+        initrds[release] = fr
 
     for f in (
         *boot.glob("initrd.img"),
@@ -361,18 +367,20 @@ def installed_kernels(root=None, boot=None):
         *root.glob("run/current-system/initrd"),
         *root.glob("run/booted-system/initrd"),
     ):
+        fr = relresolve(f, root)
         if not f.is_file():
             continue
-        initrds[None] = relresolve(f, root)
+        initrds[None] = fr
         break
 
     for d in (
         *root.glob("usr/lib/linux-image-*"),
     ):
-        if not d.is_dir():
+        dr = relresolve(d, root)
+        if not dr.is_dir():
             continue
         _, _, release = d.name.partition("linux-image-")
-        fdtdirs[release] = relresolve(d, root)
+        fdtdirs[release] = dr
 
     for d in (
         *root.glob("lib/firmware/*/device-tree"),
@@ -382,28 +390,31 @@ def installed_kernels(root=None, boot=None):
         *root.glob("usr/lib/modules/*/dtb"),
         *root.glob("usr/lib/modules/*/dtbs"),
     ):
-        if not d.is_dir():
+        dr = relresolve(d, root)
+        if not dr.is_dir():
             continue
         release = d.parent.name
-        fdtdirs[release] = relresolve(d, root)
+        fdtdirs[release] = dr
 
     for d in (
         *boot.glob("dtb-*"),
         *boot.glob("dtbs-*"),
     ):
-        if not d.is_dir():
+        dr = relresolve(d, root)
+        if not dr.is_dir():
             continue
         _, _, release = d.name.partition("-")
-        fdtdirs[release] = relresolve(d, root)
+        fdtdirs[release] = dr
 
     for d in (
         *boot.glob("dtb/*"),
         *boot.glob("dtbs/*"),
     ):
-        if not d.is_dir():
+        dr = relresolve(d, root)
+        if not dr.is_dir():
             continue
         if d.name in kernels:
-            fdtdirs[d.name] = relresolve(d, root)
+            fdtdirs[d.name] = dr
 
     for d in (
         *boot.glob("dtbs"),
@@ -417,14 +428,15 @@ def installed_kernels(root=None, boot=None):
         *root.glob("run/booted-system/dtbs"),
         *root.glob("run/booted-system/kernel/lib/dtbs"),
     ):
-        if not d.is_dir():
+        dr = relresolve(d, root)
+        if not dr.is_dir():
             continue
         # Duplicate dtb files means that the directory is split by
         # kernel release and we can't use it for a single release.
-        dtbs = d.glob("**/*.dtb")
+        dtbs = dr.glob("**/*.dtb")
         counts = collections.Counter(dtb.name for dtb in dtbs)
         if all(c <= 1 for c in counts.values()):
-            fdtdirs[None] = relresolve(d, root)
+            fdtdirs[None] = dr
             break
 
     def nixos_generation_number(path):
@@ -438,11 +450,12 @@ def installed_kernels(root=None, boot=None):
         root.glob("nix/var/nix/profiles/system-*-link"),
         key=nixos_generation_number,
     ):
+        dr = relresolve(d, root)
         name = d.name[:-5]
-        if not relresolve(d, root).is_dir():
+        if not dr.is_dir():
             continue
 
-        fk = relresolve(d / "kernel", root)
+        fk = relresolve(dr / "kernel", root)
         if not fk.is_file():
             continue
 
@@ -456,19 +469,19 @@ def installed_kernels(root=None, boot=None):
         kernels[f"{v}~{name}"] = fk
 
         # "/nix/store/${hash}-initrd-linux-${version}/initrd"
-        fi = relresolve(d / "initrd", root)
+        fi = relresolve(dr / "initrd", root)
         if fi.is_file():
             initrds[v] = fi
             initrds[f"{v}~{name}"] = fi
 
         # "/nix/store/${hash}-linux-${version}/dtbs"
-        dd = relresolve(d / "dtbs", root)
+        dd = relresolve(dr / "dtbs", root)
         if dd.is_dir():
             fdtdirs[v] = dd
             fdtdirs[f"{v}~{name}"] = dd
 
         # Specialisations can have the same files as system profiles?
-        for s in d.glob("specialisation/*"):
+        for s in dr.glob("specialisation/*"):
             s = relresolve(s, root)
             if not s.is_dir():
                 continue
@@ -486,12 +499,13 @@ def installed_kernels(root=None, boot=None):
         root.glob("var/guix/profiles/system-*-link"),
         key=nixos_generation_number,
     ):
+        dr = relresolve(d, root)
         name = d.name[:-5]
-        if not relresolve(d, root).is_dir():
+        if not dr.is_dir():
             continue
 
         # "/gnu/store/${hash}-profile/"
-        dk = relresolve(d / "kernel", root)
+        dk = relresolve(dr / "kernel", root)
         if not dk.is_dir():
             continue
 
@@ -516,7 +530,7 @@ def installed_kernels(root=None, boot=None):
         kernels[f"{v}~{name}"] = fk
 
         # "/gnu/store/${hash}-raw-initrd/initrd.cpio.gz"
-        fi = relresolve(d / "initrd", root)
+        fi = relresolve(dr / "initrd", root)
         if fi.is_file():
             initrds[v] = fi
             initrds[f"{v}~{name}"] = fi
