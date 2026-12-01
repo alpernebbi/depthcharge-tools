@@ -422,7 +422,7 @@ class depthchargectl_build(
 
         ukiparts = unukify(self.kernel)
         if ukiparts:
-            initrd = ukiparts.get("initrd", initrd)
+            initrd = ukiparts.get("initrd") or initrd
 
         microcode = cpu_microcode(self.boot_mountpoint)
         if initrd == microcode:
