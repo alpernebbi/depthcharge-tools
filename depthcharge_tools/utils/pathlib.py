@@ -83,6 +83,15 @@ def relresolve(path, root=None):
     parts = [*path.parts[1:], None]
     traversed = {}
 
+    def symlinkloop(p):
+        ps, n = [], p
+        while n not in ps:
+            ps.append(n)
+            n = traversed.get(n, None)
+            if n is None:
+                return False
+        return True
+
     while parts:
         if not item.is_symlink():
             part = parts.pop(0)
@@ -96,22 +105,40 @@ def relresolve(path, root=None):
                 item = item / part
             continue
 
-        if item in traversed:
-            raise ValueError(
-                "Path '{}' has a symlink loop relative to root '{}'."
-                .format(path, root)
-            )
+        if symlinkloop(item):
+            if item == traversed[item] and parts == [None]:
+                break
+            elif root == Path("/"):
+                raise ValueError(
+                    "Path '{}' has a symlink loop: '{}' -> '{}'"
+                    .format(path, item, traversed[item])
+                )
+            else:
+                raise ValueError(
+                    "Path '{}' has a symlink loop for root '{}': '{}' -> '{}'"
+                    .format(path, root, item, traversed[item])
+                )
 
         target = item.readlink()
-        traversed[item] = target
-
         if target.is_absolute():
+            traversed[item] = root.joinpath(*target.parts[1:])
             item = root
             parts = [*target.parts[1:], *parts]
             continue
         else:
-            item = item.parent
-            parts = [*target.parts, *parts]
+            tparts = list(target.parts)
+            parent = item.parent
+            while tparts:
+                if tparts[0] == "..":
+                    tparts.pop(0)
+                    parent = parent.parent
+                elif tparts[0] == ".":
+                    tparts.pop(0)
+                else:
+                    break
+            traversed[item] = parent.joinpath(*tparts)
+            item = parent
+            parts = [*tparts, *parts]
             continue
 
     return item
