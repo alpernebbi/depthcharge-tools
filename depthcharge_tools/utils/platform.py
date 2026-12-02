@@ -77,14 +77,18 @@ def os_release(root=None):
         root = "/"
     root = Path(root).resolve()
 
-    os_release_f = root / "etc" / "os-release"
-    if not os_release_f.exists():
-        os_release_f = root / "usr" / "lib" / "os-release"
+    for f in (
+        *root.glob("etc/os-release"),
+        *root.glob("usr/lib/os-release"),
+    ):
+        fr = relresolve(f, root)
+        if not fr.is_file():
+            continue
 
-    if os_release_f.exists():
-        for line in os_release_f.read_text().splitlines():
+        for line in fr.read_text().splitlines():
             lhs, _, rhs = line.partition("=")
             os_release[lhs] = rhs.strip('\'"')
+        break
 
     return os_release
 
