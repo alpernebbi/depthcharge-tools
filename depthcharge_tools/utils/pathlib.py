@@ -5,6 +5,7 @@
 # Copyright (C) 2020-2022 Alper Nebi Yasak <alpernebiyasak@gmail.com>
 # See COPYRIGHT and LICENSE files for full copyright information.
 
+import collections
 import shutil
 import struct
 import subprocess
@@ -160,7 +161,7 @@ def relglob(path, pattern, root=None):
         path = Path.cwd() / path
 
     def reldoubleglob(p, r):
-        traversed = set()
+        traversed = collections.Counter()
         ds = [(p / d.relative_to(r), d) for d in r.rglob("*")]
         while ds:
             s, d = ds.pop(0)
@@ -169,9 +170,9 @@ def relglob(path, pattern, root=None):
                     dr = relresolve(d, root)
                 except:
                     continue
-                if dr in traversed:
+                if traversed[dr] > 128:
                     continue
-                traversed.add(dr)
+                traversed[dr] += 1
                 for dd in dr.rglob("*"):
                     ds.append((s / dd.relative_to(dr), dd))
             yield (s, d)
