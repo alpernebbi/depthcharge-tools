@@ -393,6 +393,13 @@ class mkdepthcharge(
                     )
                 dtbs.append(decomp)
 
+            elif ftype == "dtb-overlay":
+                self.logger.warning(
+                    "Cannot use device-tree overlay file '{}', skipping."
+                    .format(f)
+                )
+                continue
+
             elif hint == "vmlinuz":
                 self.logger.info(
                     "Using file '{}' (of type '{}') as a vmlinuz."
