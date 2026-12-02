@@ -17,6 +17,7 @@ from depthcharge_tools.utils.pathlib import (
     decompress,
     guess_filetype,
     relresolve,
+    relglob,
 )
 from depthcharge_tools.utils.string import (
     kernel_cmdline_split,
@@ -76,10 +77,11 @@ def os_release(root=None):
     if root is None:
         root = "/"
     root = Path(root).resolve()
+    rootglob = lambda p: relglob(root, p, root=root)
 
     for f in (
-        *root.glob("etc/os-release"),
-        *root.glob("usr/lib/os-release"),
+        *rootglob("etc/os-release"),
+        *rootglob("usr/lib/os-release"),
     ):
         fr = relresolve(f, root)
         if not fr.is_file():
@@ -99,10 +101,11 @@ def kernel_cmdline(root=None):
     if root is None:
         root = "/"
     root = Path(root).resolve()
+    rootglob = lambda p: relglob(root, p, root=root)
 
     for f in (
-        *root.glob("etc/kernel/cmdline"),
-        *root.glob("usr/lib/kernel/cmdline"),
+        *rootglob("etc/kernel/cmdline"),
+        *rootglob("usr/lib/kernel/cmdline"),
     ):
         fr = relresolve(f, root)
         if not fr.is_file():
@@ -263,24 +266,26 @@ def installed_kernels(root=None, boot=None):
     if root is None:
         root = "/"
     root = Path(root).resolve()
+    rootglob = lambda p: relglob(root, p, root=root)
 
     if boot is None:
         boot = root / "boot"
     boot = Path(boot).resolve()
+    bootglob = lambda p: relglob(boot, p, root=root)
 
     for f in (
-        *root.glob("lib/modules/*/vmlinuz-dtbloader.efi"),
-        *root.glob("lib/modules/*/vmlinuz.efi"),
-        *root.glob("lib/modules/*/vmlinuz"),
-        *root.glob("lib/modules/*/vmlinux"),
-        *root.glob("lib/modules/*/Image"),
-        *root.glob("lib/modules/*/zImage"),
-        *root.glob("lib/modules/*/bzImage"),
-        *root.glob("usr/lib/modules/*/vmlinuz"),
-        *root.glob("usr/lib/modules/*/vmlinux"),
-        *root.glob("usr/lib/modules/*/Image"),
-        *root.glob("usr/lib/modules/*/zImage"),
-        *root.glob("usr/lib/modules/*/bzImage"),
+        *rootglob("lib/modules/*/vmlinuz-dtbloader.efi"),
+        *rootglob("lib/modules/*/vmlinuz.efi"),
+        *rootglob("lib/modules/*/vmlinuz"),
+        *rootglob("lib/modules/*/vmlinux"),
+        *rootglob("lib/modules/*/Image"),
+        *rootglob("lib/modules/*/zImage"),
+        *rootglob("lib/modules/*/bzImage"),
+        *rootglob("usr/lib/modules/*/vmlinuz"),
+        *rootglob("usr/lib/modules/*/vmlinux"),
+        *rootglob("usr/lib/modules/*/Image"),
+        *rootglob("usr/lib/modules/*/zImage"),
+        *rootglob("usr/lib/modules/*/bzImage"),
     ):
         fr = relresolve(f, root)
         if not fr.is_file():
@@ -299,22 +304,22 @@ def installed_kernels(root=None, boot=None):
         kernels[release] = fr
 
     for f in (
-        *boot.glob("vmlinuz"),
-        *boot.glob("vmlinux"),
-        *root.glob("vmlinuz"),
-        *root.glob("vmlinux"),
-        *boot.glob("Image"),
-        *boot.glob("zImage"),
-        *boot.glob("bzImage"),
-        *root.glob("nix/var/nix/profiles/system/kernel"),
-        *root.glob("var/guix/profiles/system/kernel/vmlinuz"),
-        *root.glob("var/guix/profiles/system/kernel/Image"),
-        *root.glob("run/current-system/kernel"),
-        *root.glob("run/current-system/kernel/vmlinuz"),
-        *root.glob("run/current-system/kernel/Image"),
-        *root.glob("run/booted-system/kernel"),
-        *root.glob("run/booted-system/kernel/vmlinuz"),
-        *root.glob("run/booted-system/kernel/Image"),
+        *bootglob("vmlinuz"),
+        *bootglob("vmlinux"),
+        *rootglob("vmlinuz"),
+        *rootglob("vmlinux"),
+        *bootglob("Image"),
+        *bootglob("zImage"),
+        *bootglob("bzImage"),
+        *rootglob("nix/var/nix/profiles/system/kernel"),
+        *rootglob("var/guix/profiles/system/kernel/vmlinuz"),
+        *rootglob("var/guix/profiles/system/kernel/Image"),
+        *rootglob("run/current-system/kernel"),
+        *rootglob("run/current-system/kernel/vmlinuz"),
+        *rootglob("run/current-system/kernel/Image"),
+        *rootglob("run/booted-system/kernel"),
+        *rootglob("run/booted-system/kernel/vmlinuz"),
+        *rootglob("run/booted-system/kernel/Image"),
     ):
         fr = relresolve(f, root)
         if not fr.is_file():
@@ -323,14 +328,14 @@ def installed_kernels(root=None, boot=None):
         break
 
     for f in (
-        *root.glob("lib/modules/*/initrd"),
-        *root.glob("lib/modules/*/initramfs"),
-        *root.glob("lib/modules/*/initrd.img"),
-        *root.glob("lib/modules/*/initramfs.img"),
-        *root.glob("usr/lib/modules/*/initrd"),
-        *root.glob("usr/lib/modules/*/initramfs"),
-        *root.glob("usr/lib/modules/*/initrd.img"),
-        *root.glob("usr/lib/modules/*/initramfs.img"),
+        *rootglob("lib/modules/*/initrd"),
+        *rootglob("lib/modules/*/initramfs"),
+        *rootglob("lib/modules/*/initrd.img"),
+        *rootglob("lib/modules/*/initramfs.img"),
+        *rootglob("usr/lib/modules/*/initrd"),
+        *rootglob("usr/lib/modules/*/initramfs"),
+        *rootglob("usr/lib/modules/*/initrd.img"),
+        *rootglob("usr/lib/modules/*/initramfs.img"),
     ):
         fr = relresolve(f, root)
         if not fr.is_file():
@@ -339,8 +344,8 @@ def installed_kernels(root=None, boot=None):
         initrds[release] = fr
 
     for f in (
-        *boot.glob("initrd-*.img"),
-        *boot.glob("initramfs-*.img"),
+        *bootglob("initrd-*.img"),
+        *bootglob("initramfs-*.img"),
     ):
         fr = relresolve(f, root)
         if not f.is_file():
@@ -350,10 +355,10 @@ def installed_kernels(root=None, boot=None):
         initrds[release] = fr
 
     for f in (
-        *boot.glob("initrd-*"),
-        *boot.glob("initrd.img-*"),
-        *boot.glob("initramfs-*"),
-        *boot.glob("initramfs.img-*"),
+        *bootglob("initrd-*"),
+        *bootglob("initrd.img-*"),
+        *bootglob("initramfs-*"),
+        *bootglob("initramfs.img-*"),
     ):
         fr = relresolve(f, root)
         if not fr.is_file():
@@ -362,18 +367,18 @@ def installed_kernels(root=None, boot=None):
         initrds[release] = fr
 
     for f in (
-        *boot.glob("initrd.img"),
-        *boot.glob("initrd"),
-        *boot.glob("initramfs-linux.img"),
-        *boot.glob("initramfs-vanilla"),
-        *boot.glob("initramfs"),
-        *root.glob("initrd.img"),
-        *root.glob("initrd"),
-        *root.glob("initramfs"),
-        *root.glob("nix/var/nix/profiles/system/initrd"),
-        *root.glob("var/guix/profiles/system/initrd"),
-        *root.glob("run/current-system/initrd"),
-        *root.glob("run/booted-system/initrd"),
+        *bootglob("initrd.img"),
+        *bootglob("initrd"),
+        *bootglob("initramfs-linux.img"),
+        *bootglob("initramfs-vanilla"),
+        *bootglob("initramfs"),
+        *rootglob("initrd.img"),
+        *rootglob("initrd"),
+        *rootglob("initramfs"),
+        *rootglob("nix/var/nix/profiles/system/initrd"),
+        *rootglob("var/guix/profiles/system/initrd"),
+        *rootglob("run/current-system/initrd"),
+        *rootglob("run/booted-system/initrd"),
     ):
         fr = relresolve(f, root)
         if not f.is_file():
@@ -391,12 +396,12 @@ def installed_kernels(root=None, boot=None):
         fdtdirs[release] = dr
 
     for d in (
-        *root.glob("lib/firmware/*/device-tree"),
-        *root.glob("lib/modules/*/dtb"),
-        *root.glob("lib/modules/*/dtbs"),
-        *root.glob("usr/lib/firmware/*/device-tree"),
-        *root.glob("usr/lib/modules/*/dtb"),
-        *root.glob("usr/lib/modules/*/dtbs"),
+        *rootglob("lib/firmware/*/device-tree"),
+        *rootglob("lib/modules/*/dtb"),
+        *rootglob("lib/modules/*/dtbs"),
+        *rootglob("usr/lib/firmware/*/device-tree"),
+        *rootglob("usr/lib/modules/*/dtb"),
+        *rootglob("usr/lib/modules/*/dtbs"),
     ):
         dr = relresolve(d, root)
         if not dr.is_dir():
@@ -425,16 +430,16 @@ def installed_kernels(root=None, boot=None):
             fdtdirs[d.name] = dr
 
     for d in (
-        *boot.glob("dtbs"),
-        *boot.glob("dtb"),
-        *root.glob("usr/share/dtbs"),
-        *root.glob("usr/share/dtb"),
-        *root.glob("nix/var/nix/profiles/system/dtbs"),
-        *root.glob("var/guix/profiles/system/kernel/lib/dtbs"),
-        *root.glob("run/current-system/dtbs"),
-        *root.glob("run/current-system/kernel/lib/dtbs"),
-        *root.glob("run/booted-system/dtbs"),
-        *root.glob("run/booted-system/kernel/lib/dtbs"),
+        *bootglob("dtbs"),
+        *bootglob("dtb"),
+        *rootglob("usr/share/dtbs"),
+        *rootglob("usr/share/dtb"),
+        *rootglob("nix/var/nix/profiles/system/dtbs"),
+        *rootglob("var/guix/profiles/system/kernel/lib/dtbs"),
+        *rootglob("run/current-system/dtbs"),
+        *rootglob("run/current-system/kernel/lib/dtbs"),
+        *rootglob("run/booted-system/dtbs"),
+        *rootglob("run/booted-system/kernel/lib/dtbs"),
     ):
         dr = relresolve(d, root)
         if not dr.is_dir():
@@ -455,7 +460,7 @@ def installed_kernels(root=None, boot=None):
             return -1
 
     for d in sorted(
-        root.glob("nix/var/nix/profiles/system-*-link"),
+        rootglob("nix/var/nix/profiles/system-*-link"),
         key=nixos_generation_number,
     ):
         dr = relresolve(d, root)
@@ -504,7 +509,7 @@ def installed_kernels(root=None, boot=None):
             fdtdirs[sv] = sd if sd.is_dir() else dd
 
     for d in sorted(
-        root.glob("var/guix/profiles/system-*-link"),
+        rootglob("var/guix/profiles/system-*-link"),
         key=nixos_generation_number,
     ):
         dr = relresolve(d, root)
