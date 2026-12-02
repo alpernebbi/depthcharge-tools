@@ -100,12 +100,16 @@ def kernel_cmdline(root=None):
         root = "/"
     root = Path(root).resolve()
 
-    cmdline_f = root / "etc" / "kernel" / "cmdline"
-    if not cmdline_f.exists():
-        cmdline_f = root / "usr" / "lib" / "kernel" / "cmdline"
+    for f in (
+        *root.glob("etc/kernel/cmdline"),
+        *root.glob("usr/lib/kernel/cmdline"),
+    ):
+        fr = relresolve(f, root)
+        if not fr.is_file():
+            continue
 
-    if cmdline_f.exists():
-        cmdline = cmdline_f.read_text().rstrip("\n")
+        cmdline = fr.read_text().rstrip("\n")
+        break
 
     return kernel_cmdline_split(cmdline)
 
