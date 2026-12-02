@@ -165,7 +165,10 @@ def relglob(path, pattern, root=None):
         while ds:
             s, d = ds.pop(0)
             if d.is_symlink():
-                dr = relresolve(d, root)
+                try:
+                    dr = relresolve(d, root)
+                except:
+                    continue
                 if dr in traversed:
                     continue
                 traversed.add(dr)
