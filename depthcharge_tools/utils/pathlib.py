@@ -243,8 +243,20 @@ def guess_datatype(head):
 
         return f"{ftype}-{suffix}" if suffix else ftype
 
+    if head.startswith(b"\xd0\x0d\xfe\xed"):
+        if b"__overlay__" in head:
+            return "dtb-overlay"
+        if b"__symbols__" in head:
+            return "dtb-overlay"
+        if b"__fixups__" in head:
+            return "dtb-overlay"
+        if b"__local_fixups__" in head:
+            return "dtb-overlay"
+        if b"fragment@" in head:
+            return "dtb-overlay"
+        return "dtb"
+
     for magic, filetype in {
-        b"\xd0\x0d\xfe\xed":    "dtb",
         b"070701":              "cpio",
         b"070702":              "cpio",
         b"070707":              "cpio",
