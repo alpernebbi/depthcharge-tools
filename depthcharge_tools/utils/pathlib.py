@@ -170,6 +170,8 @@ def relglob(path, pattern, root=None):
                     dr = relresolve(d, root)
                 except:
                     continue
+                if dr in d.parents:
+                    continue
                 if traversed[dr] > 128:
                     continue
                 traversed[dr] += 1
