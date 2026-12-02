@@ -117,6 +117,70 @@ def relresolve(path, root=None):
     return item
 
 
+def relglob(path, pattern, root=None):
+    if root in (None, "/", ""):
+        root = "/"
+
+    if pattern.startswith("/"):
+        raise NotImplementedError("Non-relative patterns are unsupported")
+
+    root = Path(root)
+    if not root.is_absolute():
+        root = Path.cwd() / path
+
+    path = Path(path)
+    if not path.is_absolute():
+        path = Path.cwd() / path
+
+    def reldoubleglob(p, r):
+        traversed = set()
+        ds = [(p / d.relative_to(r), d) for d in r.rglob("*")]
+        while ds:
+            s, d = ds.pop(0)
+            if d.is_symlink():
+                dr = relresolve(d, root)
+                if dr in traversed:
+                    continue
+                traversed.add(dr)
+                for dd in dr.rglob("*"):
+                    ds.append((s / dd.relative_to(dr), dd))
+            yield (s, d)
+
+    dirs = [(path, relresolve(path, root))]
+    parts = pattern.rstrip("/").split("/")
+
+    while parts:
+        part = parts.pop(0)
+        items, dirs = dirs, []
+        for sym, real in items:
+            if part == "**":
+                for s, d in reldoubleglob(sym, real):
+                    if d.is_dir():
+                        dirs.append((sym / s, d))
+                    elif not parts:
+                        dirs.append((sym / s, d))
+                continue
+
+            if part in (".", ""):
+                dirs.append((sym, real))
+                continue
+
+            for d in real.glob(part):
+                s = d.relative_to(real)
+                if d.is_dir():
+                    dirs.append((sym / s, d))
+                elif d.is_symlink():
+                    dirs.append((sym / s, relresolve(d, root)))
+                elif not parts:
+                    dirs.append((sym / s, d))
+                continue
+
+    if pattern.endswith("/"):
+        return sorted(s for s, d in dirs if d.is_dir())
+    else:
+        return sorted(s for s, d in dirs)
+
+
 def read_lines(path):
     try:
         if path.is_file():
