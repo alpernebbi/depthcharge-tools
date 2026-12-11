@@ -341,40 +341,27 @@ def guess_datatype(head):
         return f"{ftype}-{suffix}" if suffix else ftype
 
     if head.startswith(b"\xd0\x0d\xfe\xed"):
-        if b"__overlay__" in head:
-            return "dtb-overlay"
-        if b"__symbols__" in head:
-            return "dtb-overlay"
-        if b"__fixups__" in head:
-            return "dtb-overlay"
-        if b"__local_fixups__" in head:
-            return "dtb-overlay"
-        if b"fragment@" in head:
-            return "dtb-overlay"
-        if b"images" in head:
-            return "fit"
-        if b"kernel@" in head:
-            return "fit"
-        if b"kernel-" in head:
-            return "fit"
-        if b"ramdisk@" in head:
-            return "fit"
-        if b"ramdisk-" in head:
-            return "fit"
-        if b"fdt@" in head:
-            return "fit"
-        if b"fdt-" in head:
-            return "fit"
-        if b"fdto@" in head:
-            return "fit"
-        if b"fdto-" in head:
-            return "fit"
-        if b"configurations" in head:
-            return "fit"
-        if b"conf@" in head:
-            return "fit"
-        if b"conf-" in head:
-            return "fit"
+        for name, filetype in {
+            b"__overlay__":         "dtb-overlay",
+            b"__symbols__":         "dtb-overlay",
+            b"__fixups__":          "dtb-overlay",
+            b"__local_fixups__":    "dtb-overlay",
+            b"fragment@":           "dtb-overlay",
+            b"images":              "fit",
+            b"kernel@":             "fit",
+            b"kernel-":             "fit",
+            b"ramdisk@":            "fit",
+            b"ramdisk-":            "fit",
+            b"fdt@":                "fit",
+            b"fdt-":                "fit",
+            b"fdto@":               "fit",
+            b"fdto-":               "fit",
+            b"configurations":      "fit",
+            b"conf@":               "fit",
+            b"conf-":               "fit",
+        }.items():
+            if name in head:
+                return filetype
         return "dtb"
 
     for magic, filetype in {
