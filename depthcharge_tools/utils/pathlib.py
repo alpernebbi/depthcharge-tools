@@ -351,6 +351,30 @@ def guess_datatype(head):
             return "dtb-overlay"
         if b"fragment@" in head:
             return "dtb-overlay"
+        if b"images" in head:
+            return "fit"
+        if b"kernel@" in head:
+            return "fit"
+        if b"kernel-" in head:
+            return "fit"
+        if b"ramdisk@" in head:
+            return "fit"
+        if b"ramdisk-" in head:
+            return "fit"
+        if b"fdt@" in head:
+            return "fit"
+        if b"fdt-" in head:
+            return "fit"
+        if b"fdto@" in head:
+            return "fit"
+        if b"fdto-" in head:
+            return "fit"
+        if b"configurations" in head:
+            return "fit"
+        if b"conf@" in head:
+            return "fit"
+        if b"conf-" in head:
+            return "fit"
         return "dtb"
 
     for magic, filetype in {
