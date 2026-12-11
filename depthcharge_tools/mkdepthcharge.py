@@ -400,6 +400,12 @@ class mkdepthcharge(
                 )
                 continue
 
+            elif ftype == "fit":
+                raise NotImplementedError(
+                    "Cannot use flattened image tree file '{}'."
+                    .format(f)
+                )
+
             elif hint == "vmlinuz":
                 self.logger.info(
                     "Using file '{}' (of type '{}') as a vmlinuz."
