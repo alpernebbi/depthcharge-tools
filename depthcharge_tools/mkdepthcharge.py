@@ -1315,7 +1315,7 @@ class mkdepthcharge(
                     if not compat:
                         compat = compats.get(f"{desc}.dtb")
                         continue
-                    fdtput.put(fit_image, node, "compatible", compat)
+                    fdtput.put(fit_image, node, "compatible", compat.split())
 
                 self.logger.info(
                     "Patching FIT to mark compression for dtb images."
