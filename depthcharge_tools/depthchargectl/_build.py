@@ -452,11 +452,13 @@ class depthchargectl_build(
                 )
 
         if len(compress) == 0:
-            compress = ["none"]
+            compress = []
             if self.board.boots_lz4_kernel:
                 compress += ["lz4"]
             if self.board.boots_lzma_kernel:
                 compress += ["lzma"]
+            if not compress:
+                compress = ["none"]
 
             # zimage doesn't support compression
             if self.board.image_format == "zimage":
