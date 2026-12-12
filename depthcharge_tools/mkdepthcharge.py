@@ -1330,8 +1330,9 @@ class mkdepthcharge(
                             "compression", self.compress_dtbs,
                         )
 
-                proc = mkimage("-l", fit_image)
-                self.logger.info(proc.stdout)
+            # Avoid confusion due to outdated output from previous mkimage runs.
+            proc = mkimage("-l", fit_image)
+            self.logger.info(proc.stdout)
 
             if (
                 initramfs is not None
