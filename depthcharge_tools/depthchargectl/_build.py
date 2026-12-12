@@ -448,7 +448,7 @@ class depthchargectl_build(
             if c not in ("none", "lz4", "lzma"):
                 raise ValueError(
                     "Unsupported compression type '{}'."
-                    .format(t)
+                    .format(c)
                 )
 
         if len(compress) == 0:
