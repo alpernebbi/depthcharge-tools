@@ -364,6 +364,8 @@ def installed_kernels(root=None, boot=None):
         if not fr.is_file():
             continue
         _, _, release = f.name.partition("-")
+        if release == "extra":
+            continue
         initrds[release] = fr
 
     for f in (
