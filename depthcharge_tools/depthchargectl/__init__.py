@@ -552,7 +552,7 @@ class depthchargectl(
         if codename in ("None", "none"):
             return None
 
-        elif codename:
+        elif codename and not codename in ("auto", "autodetect"):
             parts = str(codename).lower().replace('-', '_').split('_')
 
             def codename_match(item):
