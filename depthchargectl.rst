@@ -1,7 +1,7 @@
 .. SPDX-License-Identifier: GPL-2.0-or-later
 
 .. depthcharge-tools depthchargectl(1) manual page
-.. Copyright (C) 2019-2022 Alper Nebi Yasak <alpernebiyasak@gmail.com>
+.. Copyright (C) 2019-2026 Alper Nebi Yasak <alpernebiyasak@gmail.com>
 .. See COPYRIGHT and LICENSE files for full copyright information.
 
 ==============
@@ -12,8 +12,8 @@ depthchargectl
 Manage the ChromeOS bootloader and its boot images
 --------------------------------------------------
 
-:date: 2023-06-30
-:version: v0.6.2
+:date: 2026-12-15
+:version: v0.8.0
 :manual_section: 1
 :manual_group: depthcharge-tools
 
@@ -72,8 +72,11 @@ file suspected to be one. *DISK* should be a physical disk containing a
 GPT partition table (e.g. **/dev/mmcblk0**, **/dev/sda**), but virtual
 disks (e.g. **/dev/dm-0**) are resolved to such physical disks if
 possible. *PARTITION* must be one of partition devices of a physical
-disk (e.g **/dev/mmcblk0p1**, **/dev/sda2**). The *vmlinuz*, *initramfs*
-and *dtb* files are as explained in |mkdepthcharge|.
+disk (e.g. **/dev/mmcblk0p1**, **/dev/sda2**). *DISK* may also be a
+path to a regular file which is a GPT disk image, and *PARTITION* may
+be such a path suffixed with a number sign and the partition number
+(e.g. **./disk.img#2**). The *vmlinuz*, *initramfs* and *dtb* files are
+as explained in |mkdepthcharge|.
 
 The program's functionality is divided into subcommands:
 
@@ -196,7 +199,10 @@ this configuration to be overridden temporarily.
 --board CODENAME
     Assume **depthchargectl** is running on the specified board. Normally
     it tries to detect which board it's running on primarily based on
-    the HWID of the board set by the vendor, among other things.
+    the HWID of the board set by the vendor, among other things. If a
+    custom board codename is set by a configuration file, passing
+    **auto** or **autodetect** to this argument will override it and
+    fall back to board detection logic.
 
 --images-dir DIR
     Directory to store and look for built depthcharge images. By
@@ -267,9 +273,15 @@ depthchargectl build options
     root. If **none** is passed, no root parameter is added.
 
 --compress *TYPE* [*TYPE* ...]
-    Compression types to attempt. By default, all compression types that
-    the board supports based on **depthchargectl** configuration are
-    attempted from lowest to highest compression.
+    Compression types to attempt for the kernel. This is done by default
+    when the board supports it, but **lz4** is preferred over **lzma**.
+    Passing **none** attempts to use the uncompressed kernel.
+
+--compress-dtbs *TYPE*
+    Compression type for device-tree binary files. This is done by
+    default when the board supports it, but **lz4** is preferred over
+    **lzma**. Passing **none** disables device-tree binary file
+    compression.
 
 --timestamp SECONDS
     Build timestamp for the image. By default, **SOURCE_DATE_EPOCH** is
@@ -364,6 +376,11 @@ depthchargectl write options
 --allow-current
     Allow overwriting the currently booted partition.
 
+--bless
+    Mark the partition as always bootable with the **bless** subcommand.
+    The default is to mark it to be tried once on the next boot, as in
+    running **bless** with **--oneshot**.
+
 -f, --force
     Write image to disk even if it cannot be verified by the **check**
     subcommand.
@@ -377,6 +394,9 @@ depthchargectl write options
     Specify a disk or partition device to write to. This device is
     passed to the **target** subcommand to determine where exactly to
     write to.
+
+The **write** subcommand also supports options for the **build** and
+**bless** subcommands, except for **--partno** from **bless**.
 
 
 EXIT STATUS
@@ -441,10 +461,10 @@ depthchargectl target exit status
     Errors unrelated to partition checks.
 
 2
-    The *partition* is not a writable block device.
+    The *partition* is not writable.
 
 3
-    The disk containing the *partition* is not a writable block device.
+    The disk containing the *partition* is not writable.
 
 4
     Cannot parse a partition number from the *partition*.
@@ -457,6 +477,9 @@ depthchargectl target exit status
 
 7
     The *partition* is smaller than the **--min-size** argument.
+
+8
+    The *partition* is currently mounted or has configured mountpoints.
 
 
 FILES
