@@ -95,12 +95,18 @@ class depthchargectl_write(
 
         arg = self.image or self.kernel_version
 
+        if isinstance(arg, str) and "/" in arg:
+            arg = Path(arg).resolve()
+
         # Turn arg into a relevant KernelEntry if it's a kernel version
         # or a Path() if not
         if isinstance(arg, str):
+            path = (self.images_dir / f"{arg}.img").resolve()
+            if not path.is_file():
+                path = Path(arg).resolve()
             arg = max(
                 (k for k in installed_kernels() if k.release == arg),
-                default=Path(arg).resolve(),
+                default=path,
             )
 
         if isinstance(arg, KernelEntry):
