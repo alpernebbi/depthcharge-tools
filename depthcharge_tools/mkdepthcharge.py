@@ -406,6 +406,15 @@ class mkdepthcharge(
                     .format(f)
                 )
 
+            elif ftype in (
+                "gzip", "xz", "zstd", "lzma", "lz4", "bzip2", "lzop",
+            ):
+                self.logger.warning(
+                    "File '{}' is recursively compressed with '{}'."
+                    .format(decomp, ftype)
+                )
+                files.insert(0, (decomp, hint))
+
             elif hint == "vmlinuz":
                 self.logger.info(
                     "Using file '{}' (of type '{}') as a vmlinuz."
