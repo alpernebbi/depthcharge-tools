@@ -1,7 +1,7 @@
 .. SPDX-License-Identifier: GPL-2.0-or-later
 
 .. depthcharge-tools mkdepthcharge(1) manual page
-.. Copyright (C) 2019-2022 Alper Nebi Yasak <alpernebiyasak@gmail.com>
+.. Copyright (C) 2019-2026 Alper Nebi Yasak <alpernebiyasak@gmail.com>
 .. See COPYRIGHT and LICENSE files for full copyright information.
 
 =============
@@ -12,8 +12,8 @@ mkdepthcharge
 Build boot images for the ChromeOS bootloader
 ---------------------------------------------
 
-:date: 2023-06-30
-:version: v0.6.2
+:date: 2026-12-15
+:version: v0.8.0
 :manual_section: 1
 :manual_group: depthcharge-tools
 
@@ -21,6 +21,7 @@ Build boot images for the ChromeOS bootloader
 .. |mkimage| replace:: *mkimage*\ (1)
 .. |vbutil_kernel| replace:: *vbutil_kernel*\ (1)
 .. |futility| replace:: *futility*\ (1)
+.. |crossystem| replace:: *crossystem*\ (1)
 
 .. |CONFIG_DIR| replace:: **/etc/depthcharge-tools**
 .. |CONFIG_FILE| replace:: **/etc/depthcharge-tools/config**
@@ -63,14 +64,25 @@ Input files
 
 -d VMLINUZ, --vmlinuz VMLINUZ
     Kernel executable. If a compressed file is given here, it is
-    decompressed and its contents are used in its place.
+    recursively decompressed and the contents are used in its place.
+    EFI zboot images are likewise decompressed into a raw kernel image.
+    If a Unified Kernel Image (UKI) is given, it is deconstructed into
+    its individual parts and any kernel, initramfs, device-tree binaries,
+    CPU microcode images and kernel command line arguments specified in
+    it for the base profile are used as appropriate, as if they are
+    passed as distinct files to this and other arguments.
 
 -i *INITRAMFS* [*INITRAMFS* ...], --initramfs *INITRAMFS* [*INITRAMFS* ...]
     Ramdisk image. If multiple files are given (e.g. for CPU microcode
     updates), they are concatenated and used as a single file.
+    Compressed inputs are recursively decompressed until the last layer
+    of compression. If a UKI PE addon is given, its individual parts are
+    used as explained above.
 
 -b *DTB* [*DTB* ...], --dtbs *DTB* [*DTB* ...]
-    Device-tree binary files.
+    Device-tree binary files. Compressed files given are recursively
+    decompressed and their contents are used instead. If a UKI PE addon
+    is given, its individual parts are used as explained above.
 
 Global options
 --------------
@@ -106,8 +118,10 @@ Global options
     the packed data to a fixed physical address in memory, and some
     initramfs support hacks require this value to be known. This is
     exactly the board-specific **CONFIG_KERNEL_START** value in the
-    Depthcharge source code and defaults to **0x100000** for the x86
-    architecture.
+    Depthcharge source code and is required for the **zimage** format.
+    Known good values are **0x100000** for boards with Intel or older
+    AMD CPUs, and **0x4000000** for boards with AMD CPUs codenamed
+    Picasso and any later AMD CPUs.
 
 -o FILE, --output FILE
     Write the image to *FILE*. The image isn't generated at the output,
@@ -139,6 +153,14 @@ FIT image options
     with **lz4** or **lzma**. **none** is also accepted, but does
     nothing.
 
+--compress-dtbs TYPE
+    Compress the *DTB* files before packaging them into a FIT image,
+    either with **lz4** or **lzma**. **none** is also accepted, but
+    does nothing. This is known to be supported only on more modern
+    ARM64 Chromebooks.
+
+    This option is incompatible with **--patch-dtbs**.
+
 -n DESC, --name DESC
     Description of the *VMLINUZ* to put in the FIT image.
 
@@ -167,6 +189,8 @@ FIT image options
     Chromebooks were released with versions before FIT ramdisk support
     was introduced, so this initramfs support hack is necessary on
     those.
+
+    This option is incompatible with **--compress-dtbs**.
 
 --ramdisk-load-address ADDR
     Add a **load** property to the FIT ramdisk subimage section. The
@@ -267,6 +291,14 @@ Depthcharge image options
     **vboot-keyblock**, **vboot-private-key** and **vboot-public-key**
     options under a **depthcharge-tools** config section.
 
+--tpm-kernel-version VERSION
+    Kernel version number for rollback protection. This corresponds to
+    **tpm_kernver** reported by |crossystem| and is only useful when
+    using depthcharge with a custom key in normal mode instead of in
+    developer mode. Defaults to **1** as is common for developer mode
+    to avoid potential issues with switching back to normal mode on
+    stock firmware.
+
 
 EXIT STATUS
 ===========
@@ -325,5 +357,5 @@ EXAMPLES
 
 SEE ALSO
 ========
-|depthchargectl|, |mkimage|, |vbutil_kernel|, |futility|
+|depthchargectl|, |mkimage|, |vbutil_kernel|, |futility|, |crossystem|
 
