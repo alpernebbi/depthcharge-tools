@@ -70,12 +70,25 @@ class depthchargectl_bless(
                 )
                 device = sys_device
 
-            else:
+        if isinstance(device, str):
+            try:
+                device = Partition(device)
                 self.logger.info(
                     "Using argument '{}' as a disk image."
                     .format(device)
                 )
+            except:
+                pass
+
+        if isinstance(device, str):
+            try:
                 device = Disk(device)
+                self.logger.info(
+                    "Using argument '{}' as a partition."
+                    .format(device)
+                )
+            except:
+                pass
 
         if isinstance(device, Disk):
             if self.partno is None:
