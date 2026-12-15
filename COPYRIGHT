@@ -5,8 +5,37 @@ Source: https://github.com/alpernebbi/depthcharge-tools/
 License: GPL-2+
 
 Files: *
-Copyright: 2019-2023 Alper Nebi Yasak <alpernebiyasak@gmail.com>
+Copyright: 2019-2026 Alper Nebi Yasak <alpernebiyasak@gmail.com>
 License: GPL-2+
+
+Files:
+ depthcharge_tools/__init__.py
+ depthcharge_tools/depthchargectl/__init__.py
+ depthcharge_tools/utils/string.py
+ depthcharge_tools/utils/subprocess.py
+ README.rst
+Copyright: 2019-2026 Alper Nebi Yasak <alpernebiyasak@gmail.com>
+           2024-2026 Colin Watson <cjwatson@debian.org>
+License: GPL-2+
+
+Files:
+ depthcharge_tools/boards.ini
+ depthcharge_tools/utils/argparse.py
+Copyright: 2019-2026 Alper Nebi Yasak <alpernebiyasak@gmail.com>
+           2026 Icenowy Zheng <uwu@icenowy.me>
+License: GPL-2+
+
+Files:
+ depthcharge_tools/utils/platform.py
+Copyright: 2019-2026 Alper Nebi Yasak <alpernebiyasak@gmail.com>
+           2025 Tobias Heider <me@tobhe.de>
+
+Files:
+ completions/_mkdepthcharge.bash
+ completions/_mkdepthcharge.zsh
+ depthcharge_tools/mkdepthcharge.py
+Copyright: 2019-2026 Alper Nebi Yasak <alpernebiyasak@gmail.com>
+           2023 pl-luk <lukas@smart-ies.de>
 
 Files: systemd/depthchargectl-bless.service
 Comment:
@@ -27,7 +56,7 @@ Files: systemd/90-depthcharge-tools.install
 Comment:
  This file is modified from systemd's 90-loaderentry.install.
  Author attributions are derived from systemd git log.
-Copyright: 2022 Alper Nebi Yasak <alpernebiyasak@gmail.com>
+Copyright: 2022-2026 Alper Nebi Yasak <alpernebiyasak@gmail.com>
            2022 Michael Biebl <biebl@debian.org>
            2022 Antonio Alvarez Feijoo <antonio.feijoo@suse.com>
            2021-2022 наб <nabijaczleweli@nabijaczleweli.xyz>
