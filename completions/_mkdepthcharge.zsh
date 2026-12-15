@@ -19,6 +19,7 @@ function _mkdepthcharge {
         {-A,--arch}'[Architecture to build for.]:arch:(arm arm64 aarch64 x86 x86_64 amd64)' \
         --format'[Kernel image format to use.]:format:(fit zimage)' \
         {-C,--compress}'[Compress vmlinuz with lz4 or lzma.]:compression:(none lz4 lzma)' \
+        --compress-dtbs'[Compress dtb files with lz4 or lzma.]:compression:(none lz4 lzma)' \
         {-n,--name}'[Description of vmlinuz to put in the FIT.]:description:($(source /etc/os-release; echo "$NAME"))' \
         --ramdisk-load-address'[Add load address to FIT ramdisk image section.]:ramdisk load address:_numbers' \
         --patch-dtbs'[Add linux,initrd properties to device-tree binary files.]' \

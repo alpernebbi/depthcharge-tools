@@ -40,7 +40,8 @@ function _depthchargectl {
             _arguments -S \
                 --description'[Human-readable description for the image]:image description:($(source /etc/os-release; echo "$NAME"))' \
                 --root'[Root device to add to kernel cmdline]:root device:{_depthchargectl__root; _depthchargectl__disk}' \
-                --compress'[Compression types to attempt]:compress:(none lz4 lzma)' \
+                --compress'[Compression types to attempt for kernel]:compress:(none lz4 lzma)' \
+                --compress-dtbs'[Compression type for dtb files]:compress:(none lz4 lzma)' \
                 --timestamp'[Build timestamp for the image]:timestamp:($(date "+%s"))' \
                 {-o,--output}'[Output image to path instead of storing in images-dir]:output path:_files' \
                 --kernel-release'[Release name for the kernel used in image name]:kernel release:{_depthchargectl__kernel;}' \
@@ -91,9 +92,23 @@ function _depthchargectl {
             _arguments -S \
                 {-f,--force}'[Write image even if it cannot be verified.]' \
                 {-t,--target}'[Specify a disk or partition to write to.]:disk or partition:{_depthchargectl__disk}' \
+                --bless'[Set the partition as always bootable]' \
+                --bad'[Set the partition as unbootable]' \
+                --oneshot'[Set the partition to be tried once]' \
                 --no-prioritize'[Do not set any flags on the partition]' \
                 --allow-current'[Allow overwriting the current partition]' \
-                '::kernel version or image file:{_depthchargectl__kernel; _files}' \
+                --description'[Human-readable description for the image]:image description:($(source /etc/os-release; echo "$NAME"))' \
+                --root'[Root device to add to kernel cmdline]:root device:{_depthchargectl__root; _depthchargectl__disk}' \
+                --compress'[Compression types to attempt for kernel]:compress:(none lz4 lzma)' \
+                --compress-dtbs'[Compression type for dtb files]:compress:(none lz4 lzma)' \
+                --timestamp'[Build timestamp for the image]:timestamp:($(date "+%s"))' \
+                {-o,--output}'[Output image to path instead of storing in images-dir]:output path:_files' \
+                --kernel-release'[Release name for the kernel used in image name]:kernel release:{_depthchargectl__kernel;}' \
+                --kernel'[Kernel executable]:kernel:_files' \
+                --initramfs'[Ramdisk image]:*:initramfs:_files' \
+                --fdtdir'[Directory to search device-tree binaries for the board]:fdtdir:_directories' \
+                --dtbs'[Device-tree binary files to use instead of searching fdtdir]:*:dtb files:_files' \
+                '::kernel version or image file:{_depthchargectl__kernel; _depthchargectl__images; _files}' \
                 ;
             ;;
         *) : ;;
@@ -116,9 +131,15 @@ function _depthchargectl__kernel {
     fi
 } 2>/dev/null
 
+function _depthchargectl__images {
+    local images=(/boot/depthcharge/*.img)
+    images=($images[@]:t:s/.img//)
+    [ -n "$images" ] && _describe 'existing images' images
+} 2>/dev/null
+
 function _depthchargectl__disk {
     local disks=($(lsblk -o "PATH" -n -l)) 2>/dev/null
-    _describe 'disk or partition' disks
+    [ -n "$disks" ] && _describe 'disk or partition' disks
 } 2>/dev/null
 
 function _depthchargectl__board {
@@ -126,7 +147,7 @@ function _depthchargectl__board {
         'import re;'
         'from depthcharge_tools import boards_ini;'
         'boards = re.findall("codename = (.+)", boards_ini);'
-        'print(*sorted(boards));'
+        'print(*sorted(boards), "auto", "autodetect");'
     )
     local boards=($(python3 -c "$script"))
     _describe 'board codenames' boards
