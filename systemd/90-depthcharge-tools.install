@@ -218,7 +218,6 @@ elif [ "$#" -eq 1]; then
     set --
 
 elif [ "$#" -gt 1 ]; then
-    # Depthcharge-tools can't handle multiple initramfs files yet.
     log "Merging initrd files"
     cat "$@" >"$KERNEL_INSTALL_STAGING_AREA/merged-initrd.img" \
         || maybe_error "Could not merge initrd files for depthchargectl."
@@ -253,7 +252,6 @@ do
     fi
 done
 
-# Depthchargectl write doesn't take custom files, so build image first
 IMAGE="$(
     run_depthchargectl build \
         --kernel "$KERNEL_IMAGE" \
