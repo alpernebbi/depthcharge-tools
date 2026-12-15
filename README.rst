@@ -8,13 +8,21 @@
 Depthcharge-Tools
 =================
 This project is a collection of tools that ease and automate interacting
-with depthcharge_, the Chrome OS bootloader.
+with depthcharge_, the Chrome OS and Googlebook OS bootloader.
 
 Depthcharge is built into the firmware of Chrome OS boards, uses a
 custom verified boot flow and usually cannot boot other operating
 systems as is. This means someone who wants to use e.g. Debian_ on these
 boards need to either replace the firmware or work their system into
 `the format depthcharge expects`_. These tools are about the latter.
+
+Although Chrome OS is being succeeded by Googlebook OS as of 2026, the
+newer series of devices still uses Depthcharge as their bootloader. They
+prefer an Android-like boot flow newly implemented in Depthcharge, but
+support for Chrome OS boot flows does not appear to be disabled in
+Googlebooks. For now, depthcharge-tools attempts to recognize and work
+on these Googlebooks based on my best guesses using Chrome OS flows, but
+is not yet tested enough to declare outright support for them.
 
 .. _depthcharge: https://chromium.googlesource.com/chromiumos/platform/depthcharge
 .. _the format depthcharge expects: https://chromium.googlesource.com/chromiumos/docs/+/HEAD/disk_format.md#Google-ChromeOS-devices
