@@ -1,7 +1,7 @@
 .. SPDX-License-Identifier: GPL-2.0-or-later
 
 .. depthcharge-tools README file
-.. Copyright (C) 2019-2023 Alper Nebi Yasak <alpernebiyasak@gmail.com>
+.. Copyright (C) 2019-2026 Alper Nebi Yasak <alpernebiyasak@gmail.com>
 .. See COPYRIGHT and LICENSE files for full copyright information.
 
 =================
@@ -224,7 +224,7 @@ it's available to both normal users and root::
 
 License
 =======
-Copyright (C) 2019-2023 Alper Nebi Yasak <alpernebiyasak@gmail.com>
+Copyright (C) 2019-2026 Alper Nebi Yasak <alpernebiyasak@gmail.com>
 
 This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
