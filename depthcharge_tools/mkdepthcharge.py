@@ -157,10 +157,10 @@ class mkdepthcharge(
         vmz = [vmz] if vmz else []
 
         files = [
-            *((Path(f).resolve(), "vmlinuz") for f in vmz),
-            *((Path(f).resolve(), "initramfs") for f in self.initramfs),
-            *((Path(f).resolve(), "dtb") for f in self.dtbs),
-            *((Path(f).resolve(), "unknown") for f in self.files),
+            *((Path(f).resolve(), "vmlinuz") for f in vmz if f),
+            *((Path(f).resolve(), "initramfs") for f in self.initramfs if f),
+            *((Path(f).resolve(), "dtb") for f in self.dtbs if f),
+            *((Path(f).resolve(), "unknown") for f in self.files if f),
         ]
 
         while files:
