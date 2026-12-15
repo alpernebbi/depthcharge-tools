@@ -10,6 +10,7 @@ import configparser
 import collections
 import json
 import logging
+import os
 import re
 
 from functools import lru_cache
@@ -30,6 +31,13 @@ from depthcharge_tools.utils.pathlib import (
     read_lines,
 )
 
+if os.getlogin() != "alpernebbi":
+    raise NotImplementedError(
+        "This script is incomplete and in development. "
+        "Results from this are intended to be checked and modified "
+        "manually before they go into the final boards.ini."
+        # Ignoring this has caused breakage before. It will again.
+    )
 
 def filtermax(iterable, key=lambda x: x):
     try:
