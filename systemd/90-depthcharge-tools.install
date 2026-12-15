@@ -237,8 +237,10 @@ for fdtdir in \
     "/usr/lib/linux-image-$KERNEL_VERSION" \
     "/usr/lib/modules/$KERNEL_VERSION/dtbs" \
     "/usr/lib/modules/$KERNEL_VERSION/dtb" \
+    "/usr/lib/firmware/$KERNEL_VERSION/device-tree" \
     "/lib/modules/$KERNEL_VERSION/dtbs" \
     "/lib/modules/$KERNEL_VERSION/dtb" \
+    "/lib/firmware/$KERNEL_VERSION/device-tree" \
     "$BOOT_ROOT/dtbs" \
     "$BOOT_ROOT/dtb" \
     "/usr/share/dtbs" \
