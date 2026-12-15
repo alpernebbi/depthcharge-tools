@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 # depthcharge-tools depthchargectl bash completions
-# Copyright (C) 2020-2022 Alper Nebi Yasak <alpernebiyasak@gmail.com>
+# Copyright (C) 2020-2026 Alper Nebi Yasak <alpernebiyasak@gmail.com>
 # See COPYRIGHT and LICENSE files for full copyright information.
 
 _depthchargectl__file() {
@@ -53,12 +53,23 @@ _depthchargectl__kernel() {
     fi
 } 2>/dev/null
 
+_depthchargectl__images() {
+    local f
+    local images
+    for f in /boot/depthcharge/*.img; do
+        [ -f "$f" ] || continue
+        f="${f##*/}"; f="${f%.img}"
+        images="${images}${images:+ }$f"
+    done
+    COMPREPLY+=($(compgen -W "$(echo $images)" -- "$cur"))
+} 2>/dev/null
+
 _depthchargectl__boards() {
     # later
     local script="import re"
     script="$script;from depthcharge_tools import boards_ini"
     script="$script;boards = re.findall(\"codename = (.+)\", boards_ini)"
-    script="$script;print(*sorted(boards))"
+    script="$script;print(*sorted(boards), 'auto', 'autodetect')"
     COMPREPLY+=($(compgen -W "$(python3 -c "$script")" -- "$cur"))
 } 2>/dev/null
 
@@ -129,7 +140,8 @@ _depthchargectl_build() {
     local opts=(
         --description --root --compress --timestamp -o --output
         --kernel-release --kernel --initramfs --fdtdir --dtbs
-)
+        --compress-dtbs
+    )
     case "$prev" in
         --description)
             if [ -f /etc/os-release ]; then
@@ -139,7 +151,7 @@ _depthchargectl_build() {
             return
             ;;
         --root) _depthchargectl__root; _depthchargectl__disk; return ;;
-        --compress)
+        --compress|--compress-dtbs)
             local compress=(none lz4 lzma)
             COMPREPLY+=($(compgen -W "${compress[*]}" -- "$cur"))
             return
@@ -223,13 +235,39 @@ _depthchargectl_target() {
 }
 
 _depthchargectl_write() {
-    local opts=(-f --force -t --target --no-prioritize --allow-current)
+    local opts=(
+        -f --force -t --target --no-prioritize --allow-current
+        --description --root --compress --timestamp -o --output
+        --kernel-release --kernel --initramfs --fdtdir --dtbs
+        --compress-dtbs --bless --bad --oneshot
+    )
     case "$prev" in
         -t|--target)
             _depthchargectl__disk
             ;;
+        --description)
+            if [ -f /etc/os-release ]; then
+                local name="$(. /etc/os-release; echo "$NAME")"
+                COMPREPLY+=($(compgen -W "$name" -- "$cur"))
+            fi
+            return
+            ;;
+        --root) _depthchargectl__root; _depthchargectl__disk; return ;;
+        --compress|--compress-dtbs)
+            local compress=(none lz4 lzma)
+            COMPREPLY+=($(compgen -W "${compress[*]}" -- "$cur"))
+            return
+            ;;
+        --timestamp) _depthchargectl__timestamp; return;;
+        -o|--output) _depthchargectl__file; return ;;
+        --kernel-release) _depthchargectl__kernel; return ;;
+        --kernel) _depthchargectl__file; return ;;
+        --initramfs) _depthchargectl__file; return ;;
+        --fdtdir) _depthchargectl__file; return ;;
+        --dtbs) _depthchargectl__file; return ;;
         *)
             _depthchargectl__kernel
+            _depthchargectl__images
             _depthchargectl__file
             COMPREPLY+=($(compgen -W "${opts[*]}" -- "$cur"))
             COMPREPLY+=($(compgen -W "${global_opts[*]}" -- "$cur"))

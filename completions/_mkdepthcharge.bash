@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 # depthcharge-tools mkdepthcharge bash completions
-# Copyright (C) 2020-2022 Alper Nebi Yasak <alpernebiyasak@gmail.com>
+# Copyright (C) 2020-2026 Alper Nebi Yasak <alpernebiyasak@gmail.com>
 # See COPYRIGHT and LICENSE files for full copyright information.
 
 _mkdepthcharge__file() {
@@ -36,7 +36,7 @@ _mkdepthcharge() {
         --set-init-size --no-set-init-size
         -c --cmdline --kern-guid --no-kern-guid --bootloader
         --keydir --keyblock --signprivate --signpubkey
-        --tpm-kernel-version
+        --tpm-kernel-version --compress-dtbs
     )
 
     case "$prev" in
@@ -47,6 +47,7 @@ _mkdepthcharge() {
         -A|--arch)      COMPREPLY+=($(compgen -W "arm arm64 aarch64 x86 x86_64 amd64" -- "$cur")) ;;
         --format)       COMPREPLY+=($(compgen -W "fit zimage" -- "$cur")) ;;
         -C|--compress)  COMPREPLY+=($(compgen -W "none lz4 lzma" -- "$cur")) ;;
+        --compress-dtbs) COMPREPLY+=($(compgen -W "none lz4 lzma" -- "$cur")) ;;
         -n|--name)
             if [ -f /etc/os-release ]; then
                 local name="$(. /etc/os-release; echo "$NAME")"
