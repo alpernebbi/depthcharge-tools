@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "depthcharge-tools"
-version = "0.7.0.dev0"
+version = "0.8.0"
 description = "Tools to manage the Chrome OS bootloader"
 readme = "README.rst"
 maintainers = [
