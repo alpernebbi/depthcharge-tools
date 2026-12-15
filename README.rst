@@ -16,10 +16,6 @@ systems as is. This means someone who wants to use e.g. Debian_ on these
 boards need to either replace the firmware or work their system into
 `the format depthcharge expects`_. These tools are about the latter.
 
-Right now these are developed on and tested with only a few boards,
-but everything will attempt to work on other boards based on my best
-guesses.
-
 .. _depthcharge: https://chromium.googlesource.com/chromiumos/platform/depthcharge
 .. _the format depthcharge expects: https://chromium.googlesource.com/chromiumos/docs/+/HEAD/disk_format.md#Google-ChromeOS-devices
 .. _Debian: https://www.debian.org/
