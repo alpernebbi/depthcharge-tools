@@ -114,7 +114,7 @@ initramfs changes. To trigger these hooks manually, run::
 
 Alpine Linux
 ------------
-Thanks to the efforts in supporting `postmarketOS on ChromeOS Devices`_,
+Thanks to the efforts in supporting `Nura on ChromeOS Devices`_,
 there is an official `depthcharge-tools package for Alpine Linux`_. You
 should be able to install it as::
 
@@ -123,8 +123,8 @@ should be able to install it as::
 However, this doesn't include any system hooks or services to keep your
 Chromebook bootable.
 
-.. _postmarketOS on ChromeOS Devices: https://wiki.postmarketos.org/wiki/Chrome_OS_devices
-.. _depthcharge-tools package for Alpine Linux: https://pkgs.alpinelinux.org/package/edge/testing/x86/depthcharge-tools
+.. _Nura on ChromeOS Devices: https://wiki.nura.eco/wiki/Category:ChromeOS
+.. _depthcharge-tools package for Alpine Linux: https://pkgs.alpinelinux.org/package/edge/community/x86_64/depthcharge-tools
 
 
 Pip
