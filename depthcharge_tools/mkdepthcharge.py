@@ -409,6 +409,11 @@ class mkdepthcharge(
             elif ftype in (
                 "gzip", "xz", "zstd", "lzma", "lz4", "bzip2", "lzop",
             ):
+                if decomp == f:
+                    raise ValueError(
+                        "Failed to decompress file '{}', is '{}' not installed?"
+                        .format(f, ftype)
+                    )
                 self.logger.warning(
                     "File '{}' is recursively compressed with '{}'."
                     .format(decomp, ftype)
