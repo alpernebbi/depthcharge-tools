@@ -29,6 +29,7 @@ Files:
  depthcharge_tools/utils/platform.py
 Copyright: 2019-2026 Alper Nebi Yasak <alpernebiyasak@gmail.com>
            2025 Tobias Heider <me@tobhe.de>
+License: GPL-2+
 
 Files:
  completions/_mkdepthcharge.bash
@@ -36,6 +37,7 @@ Files:
  depthcharge_tools/mkdepthcharge.py
 Copyright: 2019-2026 Alper Nebi Yasak <alpernebiyasak@gmail.com>
            2023 pl-luk <lukas@smart-ies.de>
+License: GPL-2+
 
 Files: systemd/depthchargectl-bless.service
 Comment:
